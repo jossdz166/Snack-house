@@ -130,7 +130,7 @@ var IMG_MESA='data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAY
 var EVENTOS=[
  {estado:'actuales',titulo:'Inauguración del servicio a mesa',fecha:'24 de diciembre de 2026 · 12:00 am',texto:'Estrenamos el servicio a mesa en Snack House. Ven a disfrutar tus boneless y alitas sentado con nosotros.',img:IMG_MESA,ratio:'3/2'}
 ];
-var REELS=[{src:'',titulo:'Tu primer reel'},{src:'',titulo:'Tu segundo reel'},{src:'',titulo:'Tu tercer reel'}];
+var REELS=[{srcs:['/_blob/45643106a432468ec568e4ac07d15639','reel1.mp4'],titulo:'Reel de Snack House'}];
 
 var grid=document.getElementById('evgrid');
 function abrir(ph){
@@ -165,8 +165,12 @@ pintar('actuales');
 var row=document.getElementById('reelrow');
 REELS.forEach(function(r){
   var d=document.createElement('div');d.className='reel';
-  if(r.src){d.innerHTML='<video controls playsinline preload="metadata"></video>';d.firstChild.src=r.src}
-  else d.textContent=r.titulo;
+  if(r.srcs&&r.srcs.length){
+    var v=document.createElement('video');v.controls=true;v.setAttribute('playsinline','');v.preload='metadata';
+    var i=0;
+    v.addEventListener('error',function(){i++;if(i<r.srcs.length){v.src=r.srcs[i]}else{d.textContent='No se pudo reproducir este video'}});
+    v.src=r.srcs[0];d.appendChild(v);
+  }else d.textContent=r.titulo;
   row.appendChild(d);
 });
 </script>
