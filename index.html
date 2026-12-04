@@ -64,6 +64,37 @@ section h2{font-size:clamp(2rem,6vw,3.2rem);margin-bottom:8px}
 .red .ic svg{width:32px;height:32px}
 .red b{display:block;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:1.15rem;color:var(--red)}
 .red small{opacity:.75}
+[hidden]{display:none!important}
+.cat{background:var(--cream);color:var(--ink);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.cath{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cath b{display:block;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:1.5rem;color:var(--red)}
+.cath small{opacity:.7}
+.chev{flex:0 0 auto;width:12px;height:12px;border-right:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(45deg);transition:transform .25s;margin-right:6px}
+.cath[aria-expanded=true] .chev{transform:rotate(-135deg)}
+.catb{padding:0 18px 18px}
+.lab{margin:0 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{padding:8px 16px;border-radius:999px;border:2px solid var(--red);background:transparent;color:var(--red);font:700 .95rem 'DM Sans',sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--red);color:var(--cream)}
+.opt{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:11px 0;border-top:1px dashed #cdb89c}
+.opt strong{color:var(--red);font-size:1.15rem}
+.add{padding:8px 16px;border-radius:999px;border:0;background:var(--gold);color:var(--ink);font:700 .95rem 'DM Sans',sans-serif;cursor:pointer;min-width:98px}
+.order{background:var(--cream);color:var(--ink);border-radius:14px;padding:20px;margin-top:22px}
+.order h3{color:var(--red);font-size:1.7rem;margin-bottom:10px}
+.ln{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed #cdb89c}
+.ln small{display:block;opacity:.7}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:2px solid var(--red);background:transparent;color:var(--red);font-weight:700;cursor:pointer;line-height:1}
+.tot{text-align:right;margin:12px 0;font-weight:700}
+.tot .g{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:1.5rem;color:var(--red)}
+.modo{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}
+.f{display:block;margin-bottom:12px;font-weight:700}
+.f input,.f textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #cdb89c;border-radius:10px;font:400 1rem 'DM Sans',sans-serif;background:#fff;color:var(--ink)}
+#err{color:#b00020;font-weight:700;min-height:1.4em;margin:0 0 8px}
+.order .btn{border:0;cursor:pointer;font:700 1.05rem 'DM Sans',sans-serif;width:100%}
+.small{font-size:.9rem;opacity:.75;margin:10px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;border:0;cursor:pointer;background:var(--gold);color:var(--ink);font:700 1.05rem 'DM Sans',sans-serif;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px))}
+body.cb footer{padding-bottom:84px}
 .note{margin-top:30px;padding:16px 20px;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:500}
 footer{background:var(--deep);text-align:center;padding:26px 20px;font-size:.95rem}
 </style>
@@ -102,26 +133,26 @@ footer{background:var(--deep);text-align:center;padding:26px 20px;font-size:.95r
 
 <section id="menu"><div class="wrap">
   <h2>Menú</h2>
-  <p class="lead">Precios de oferta por apertura. Todas las órdenes de boneless y alitas incluyen ranch.</p>
-  <div class="menu">
-    <div><h3>Boneless</h3>
-      <div class="item"><div>250 gr</div><span>$140</span></div>
-      <div class="item"><div>500 gr</div><span>$190</span></div>
-      <div class="item"><div>1 kg</div><span>$290</span></div>
+  <p class="lead">Precios de oferta por apertura. Toca una categoría, elige tu salsa y arma tu pedido. Boneless y alitas incluyen ranch.</p>
+  <div id="acc"></div>
+  <div class="note"><b>Envío:</b> +$50 a cualquier ubicación.</div>
+  <div class="order" id="pedido" hidden>
+    <h3>Tu pedido</h3>
+    <div id="lines"></div>
+    <div class="tot" id="tot"></div>
+    <div class="modo">
+      <label><input type="radio" name="modo" value="recoger" checked> Recoger en el local</label>
+      <label><input type="radio" name="modo" value="envio"> Envío a domicilio (+$50)</label>
     </div>
-    <div><h3>Alitas</h3>
-      <div class="item"><div>10 piezas</div><span>$160</span></div>
-      <div class="item"><div>15 piezas</div><span>$210</span></div>
-      <div class="item"><div>20 piezas</div><span>$250</span></div>
-      <div class="item"><div>30 piezas</div><span>$345</span></div>
-    </div>
-    <div><h3>Papas y aros de cebolla</h3>
-      <div class="item"><div>Media orden</div><span>$35</span></div>
-      <div class="item"><div>1 orden</div><span>$50</span></div>
-    </div>
+    <label class="f">Tu nombre<input id="nom" type="text" autocomplete="name"></label>
+    <label class="f" id="dirw" hidden>Dirección de entrega<textarea id="dir" rows="2"></textarea></label>
+    <label class="f">Notas (opcional)<textarea id="not" rows="2" placeholder="Ej. salsa aparte, sin cebolla…"></textarea></label>
+    <p id="err" role="alert"></p>
+    <button class="btn" id="send" type="button">Enviar pedido por WhatsApp</button>
+    <p class="small">Se abre WhatsApp con tu pedido ya escrito; solo falta que le des enviar. Atendemos de martes a sábado, de 6 pm a 11 pm.</p>
   </div>
-  <div class="note"><b>Salsas:</b> BBQ, Mango habanero y Búfalo.<br><b>Envío:</b> +$50 a cualquier ubicación.</div>
 </div></section>
+<button class="bar" id="bar" type="button" hidden>Ver mi pedido · <span id="barn"></span></button>
 
 <section id="redes"><div class="wrap">
   <h2>Redes sociales</h2>
@@ -139,6 +170,92 @@ footer{background:var(--deep);text-align:center;padding:26px 20px;font-size:.95r
 /* Para agregar un evento: copia una línea y cambia los datos. img y video son opcionales. */
 var EVENTOS=[
 ];
+
+var TEL='529812433011',ENV=50,SAL=['BBQ','Mango habanero','Búfalo'];
+var MENU=[
+ {id:'b',nombre:'Boneless',sub:'Incluye ranch',lab:'Salsa',ops:SAL,items:[['250 gr',140],['500 gr',190],['1 kg',290]]},
+ {id:'a',nombre:'Alitas',sub:'Incluye ranch',lab:'Salsa',ops:SAL,items:[['10 piezas',160],['15 piezas',210],['20 piezas',250],['30 piezas',345]]},
+ {id:'p',nombre:'Papas y aros de cebolla',sub:'Para acompañar',lab:'Elige',ops:['Papas','Aros de cebolla'],items:[['Media orden',35],['1 orden',50]]}
+];
+var cart=[];
+function $(i){return document.getElementById(i)}
+function $$(s){return document.querySelector(s)}
+function money(n){return '$'+n}
+function envio(){return $$('input[name=modo]:checked').value==='envio'}
+function total(){return cart.reduce(function(a,x){return a+x.p*x.q},0)}
+var acc=$('acc');
+MENU.forEach(function(c){
+  c.sel=0;
+  var s=document.createElement('div');s.className='cat';
+  var hb=document.createElement('button');hb.type='button';hb.className='cath';hb.setAttribute('aria-expanded','false');
+  hb.innerHTML='<span><b></b><small></small></span><i class="chev"></i>';
+  hb.querySelector('b').textContent=c.nombre;hb.querySelector('small').textContent=c.sub;
+  var body=document.createElement('div');body.className='catb';body.hidden=true;
+  var lab=document.createElement('p');lab.className='lab';lab.textContent=c.lab+':';
+  var chips=document.createElement('div');chips.className='chips';
+  c.ops.forEach(function(o,oi){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=o;b.setAttribute('aria-pressed',oi===0);
+    b.onclick=function(){c.sel=oi;[].forEach.call(chips.children,function(x,xi){x.setAttribute('aria-pressed',xi===oi)})};
+    chips.appendChild(b);
+  });
+  body.appendChild(lab);body.appendChild(chips);
+  c.items.forEach(function(it){
+    var r=document.createElement('div');r.className='opt';
+    var t=document.createElement('span');t.textContent=it[0];
+    var pr=document.createElement('strong');pr.textContent=money(it[1]);
+    var ab=document.createElement('button');ab.type='button';ab.className='add';ab.textContent='Agregar';
+    ab.onclick=function(){add(c,it);ab.textContent='Agregado';setTimeout(function(){ab.textContent='Agregar'},900)};
+    r.appendChild(t);r.appendChild(pr);r.appendChild(ab);body.appendChild(r);
+  });
+  hb.onclick=function(){var o=hb.getAttribute('aria-expanded')==='true';hb.setAttribute('aria-expanded',String(!o));body.hidden=o};
+  s.appendChild(hb);s.appendChild(body);acc.appendChild(s);
+});
+acc.firstChild.firstChild.click();
+function add(c,it){
+  var op=c.ops[c.sel],k=c.id+'|'+it[0]+'|'+op;
+  var f=cart.filter(function(x){return x.k===k})[0];
+  if(f)f.q++;else cart.push({k:k,nom:c.nombre+' '+it[0],op:op,p:it[1],q:1});
+  draw();
+}
+function draw(){
+  var n=cart.reduce(function(a,x){return a+x.q},0),e=envio(),t=total();
+  $('pedido').hidden=!n;$('bar').hidden=!n;document.body.classList.toggle('cb',n>0);
+  $('barn').textContent=n+(n===1?' artículo · ':' artículos · ')+money(t+(e?ENV:0));
+  var L=$('lines');L.innerHTML='';
+  cart.forEach(function(x,i){
+    var r=document.createElement('div');r.className='ln';
+    var a=document.createElement('div');a.textContent=x.nom;
+    var sm=document.createElement('small');sm.textContent=x.op;a.appendChild(sm);
+    var q=document.createElement('div');q.className='qty';
+    var m=document.createElement('button');m.type='button';m.textContent='−';m.setAttribute('aria-label','Quitar uno');
+    var qn=document.createElement('span');qn.textContent=x.q;
+    var pl=document.createElement('button');pl.type='button';pl.textContent='+';pl.setAttribute('aria-label','Agregar uno');
+    m.onclick=function(){x.q--;if(x.q<1)cart.splice(i,1);draw()};
+    pl.onclick=function(){x.q++;draw()};
+    q.appendChild(m);q.appendChild(qn);q.appendChild(pl);
+    var pr=document.createElement('strong');pr.textContent=money(x.p*x.q);
+    r.appendChild(a);r.appendChild(q);r.appendChild(pr);L.appendChild(r);
+  });
+  $('tot').innerHTML='Subtotal '+money(t)+(e?'<br>Envío '+money(ENV):'')+'<br><span class="g">Total '+money(t+(e?ENV:0))+'</span>';
+}
+document.querySelectorAll('input[name=modo]').forEach(function(r){r.addEventListener('change',function(){$('dirw').hidden=!envio();draw()})});
+$('bar').onclick=function(){$('pedido').scrollIntoView({behavior:'smooth'})};
+$('send').onclick=function(){
+  var nom=$('nom').value.trim(),dir=$('dir').value.trim(),e=envio(),er=$('err');
+  if(!cart.length){er.textContent='Agrega algo a tu pedido.';return}
+  if(!nom){er.textContent='Escribe tu nombre.';$('nom').focus();return}
+  if(e&&!dir){er.textContent='Escribe la dirección de entrega.';$('dir').focus();return}
+  er.textContent='';
+  var m='*Pedido Snack House*\n\nNombre: '+nom+'\nTipo: '+(e?'Envío a domicilio':'Recoger en el local')+(e?'\nDirección: '+dir:'')+'\n\n';
+  cart.forEach(function(x){m+=x.q+' x '+x.nom+' ('+x.op+') - '+money(x.p*x.q)+'\n'});
+  m+='\nSubtotal: '+money(total());
+  if(e)m+='\nEnvío: '+money(ENV);
+  m+='\n*Total: '+money(total()+(e?ENV:0))+'*';
+  var nt=$('not').value.trim();if(nt)m+='\n\nNotas: '+nt;
+  if(cart.some(function(x){return /Boneless|Alitas/.test(x.nom)}))m+='\n\nIncluye ranch.';
+  var a=document.createElement('a');a.href='https://wa.me/'+TEL+'?text='+encodeURIComponent(m);a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+};
 </script>
 </body>
 </html>
