@@ -92,6 +92,7 @@ section h2{font-size:clamp(2rem,6vw,3.2rem);margin-bottom:8px}
 .f input,.f textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:2px solid #cdb89c;border-radius:10px;font:400 1rem 'DM Sans',sans-serif;background:#fff;color:var(--ink)}
 #err{color:#b00020;font-weight:700;min-height:1.4em;margin:0 0 8px}
 .order .btn{border:0;cursor:pointer;font:700 1.05rem 'DM Sans',sans-serif;width:100%}
+.aviso{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#f6e3b8;font-weight:700}
 .small{font-size:.9rem;opacity:.75;margin:10px 0 0}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;border:0;cursor:pointer;background:var(--gold);color:var(--ink);font:700 1.05rem 'DM Sans',sans-serif;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px))}
 body.cb footer{padding-bottom:84px}
@@ -145,7 +146,12 @@ footer{background:var(--deep);text-align:center;padding:26px 20px;font-size:.95r
       <label><input type="radio" name="modo" value="envio"> Envío a domicilio (+$50)</label>
     </div>
     <label class="f">Tu nombre<input id="nom" type="text" autocomplete="name"></label>
-    <label class="f" id="dirw" hidden>Dirección de entrega<textarea id="dir" rows="2"></textarea></label>
+    <p class="aviso" id="dirw" hidden>Especificar dirección en WhatsApp.</p>
+    <div class="modo" role="radiogroup" aria-label="Forma de pago"><b style="flex-basis:100%">¿Cómo vas a pagar?</b>
+      <label><input type="radio" name="pago" value="efectivo"> Efectivo</label>
+      <label><input type="radio" name="pago" value="transferencia"> Transferencia</label>
+    </div>
+    <p class="small" style="margin:-4px 0 14px">Si eliges transferencia, el pago se hace por WhatsApp, no desde esta página.</p>
     <label class="f">Notas (opcional)<textarea id="not" rows="2" placeholder="Ej. salsa aparte, sin cebolla…"></textarea></label>
     <p id="err" role="alert"></p>
     <button class="btn" id="send" type="button">Enviar pedido por WhatsApp</button>
@@ -241,12 +247,12 @@ function draw(){
 document.querySelectorAll('input[name=modo]').forEach(function(r){r.addEventListener('change',function(){$('dirw').hidden=!envio();draw()})});
 $('bar').onclick=function(){$('pedido').scrollIntoView({behavior:'smooth'})};
 $('send').onclick=function(){
-  var nom=$('nom').value.trim(),dir=$('dir').value.trim(),e=envio(),er=$('err');
+  var nom=$('nom').value.trim(),e=envio(),er=$('err'),pg=$$('input[name=pago]:checked');
   if(!cart.length){er.textContent='Agrega algo a tu pedido.';return}
   if(!nom){er.textContent='Escribe tu nombre.';$('nom').focus();return}
-  if(e&&!dir){er.textContent='Escribe la dirección de entrega.';$('dir').focus();return}
+  if(!pg){er.textContent='Elige cómo vas a pagar: efectivo o transferencia.';return}
   er.textContent='';
-  var m='*Pedido Snack House*\n\nNombre: '+nom+'\nTipo: '+(e?'Envío a domicilio':'Recoger en el local')+(e?'\nDirección: '+dir:'')+'\n\n';
+  var m='*Pedido Snack House*\n\nNombre: '+nom+'\nTipo: '+(e?'Envío a domicilio':'Recoger en el local')+(e?'\nDirección: la envío por este chat':'')+'\nPago: '+(pg.value==='transferencia'?'Transferencia (la coordino por este chat)':'Efectivo')+'\n\n';
   cart.forEach(function(x){m+=x.q+' x '+x.nom+' ('+x.op+') - '+money(x.p*x.q)+'\n'});
   m+='\nSubtotal: '+money(total());
   if(e)m+='\nEnvío: '+money(ENV);
